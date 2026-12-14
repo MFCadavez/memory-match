@@ -7,6 +7,8 @@ Memory Match é um jogo da memória em que o objetivo é encontrar todos os pare
 Tema n.º 6 — Jogo simples (jogo da memória).
 Projeto académico do curso de Técnico de Desenvolvimento de Software.
 
+Autora: Mónica Cadavez Rodrigues.
+
 ## Tecnologias e ferramenta de IA
 
 - HTML5: estrutura da página.
@@ -48,6 +50,7 @@ A versão publicada pode ser consultada em https://mfcadavez.github.io/memory-ma
 | `style.css` | Estilos, animações e adaptação do tabuleiro |
 | `script.js` | Lógica do jogo, tempo, pontuação e recordes |
 | `README.md` | Documentação |
+| `AI-LOG.md` | Diário de utilização da inteligência artificial |
 | `.gitignore` | Exclusões do controlo de versões |
 
 O array `animais` contém doze objetos, cada um com um símbolo e um nome. O objeto `niveis` associa cada nível ao seu nome e número de pares. `iniciarJogo()` seleciona os animais necessários, duplica o array e chama `baralhar()`. Fisher-Yates percorre o array do fim para o início e troca cada posição com outra posição aleatória entre zero e o índice atual.
@@ -56,7 +59,7 @@ O array `animais` contém doze objetos, cada um com um símbolo e um nome. O obj
 
 `iniciarCronometro()` usa `performance.now()` para registar o instante inicial e `setInterval()` para atualizar o tempo apresentado. `pararCronometro()` calcula o tempo final e cancela o intervalo, evitando temporizadores simultâneos. `formatarTempo()` converte segundos em minutos e segundos.
 
-`carregarRecordes()` lê o JSON guardado em `memory-match-recordes-v2` e valida os dados de cada nível. `melhorResultado()` compara pontuação, tempo e tentativas, por esta ordem. `terminarJogo()` para o cronómetro, compara o resultado e guarda um novo recorde quando aplicável. As operações de armazenamento estão protegidas por `try...catch` para que o jogo continue a funcionar se o navegador bloquear o LocalStorage.
+`carregarRecordes()` lê o JSON guardado em `memory-match-recordes-v2` e valida os dados de cada nível. `melhorResultado()` compara pontuação, tempo e tentativas, por esta ordem. `terminarJogo()` para o cronómetro, compara o resultado e guarda um novo recorde quando aplicável. `sincronizarRecordes()` relê os recordes guardados antes de iniciar e terminar uma partida, conciliando-os com os melhores resultados em memória para evitar a perda de recordes de outro separador em operações sequenciais. As operações de armazenamento estão protegidas por `try...catch` para que o jogo continue a funcionar se o navegador bloquear o LocalStorage.
 
 ## Testes funcionais sugeridos
 
@@ -85,6 +88,7 @@ Esta tabela descreve resultados esperados para validação, não resultados de t
 
 - Os recordes são locais ao navegador, perfil e origem do site; não são sincronizados entre dispositivos nem entre a página local e o GitHub Pages.
 - O comportamento do LocalStorage em endereços `file://` depende do navegador. Se estiver indisponível, os recordes mantêm-se apenas durante a sessão da página.
+- A sincronização de recordes ocorre ao iniciar ou terminar uma partida; não há atualização em tempo real nem garantia de escrita atómica em conclusões exatamente simultâneas em separadores diferentes.
 - O progresso de partidas incompletas não é guardado após atualizar ou fechar a página.
 - A aparência dos emojis depende das fontes instaladas no dispositivo.
 - Uma distribuição aleatória pode, por acaso, repetir uma disposição anterior.
@@ -92,4 +96,8 @@ Esta tabela descreve resultados esperados para validação, não resultados de t
 
 O projeto é autónomo e não utiliza bibliotecas, fontes remotas, imagens ou outros recursos externos.
 
-O diário `AI-LOG.md` será preenchido durante a evolução do trabalho, com base nas interações e nos testes efetivamente realizados.
+## Revisão final e utilização da IA
+
+Na revisão final da versão 2.0 foi corrigida a perda de recordes causada por estados desatualizados em dois separadores. O assistente repetiu os testes no Chromium, com os ficheiros integrados numa página, rede desativada e LocalStorage simulado. Foram validados os níveis, o cronómetro, a pontuação, a proteção de cliques, a mudança de nível durante a espera, a vitória, a persistência simulada, o armazenamento indisponível e corrompido, a largura do ecrã entre 320 e 1000 px sem deslocamento horizontal e os dois cenários de perda de recordes. A execução direta de ficheiros locais e a persistência real no navegador da estudante não foram verificadas nesse ambiente.
+
+Consulta o [AI-LOG.md](AI-LOG.md) para conhecer as interações com a IA, a evolução do projeto e a correção realizada.
