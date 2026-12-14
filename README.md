@@ -1,6 +1,6 @@
-# Memory Match
+# Memory Match — versão 2.0
 
-Memory Match é um jogo da memória em que o objetivo é encontrar oito pares de animais no menor número de tentativas possível.
+Memory Match é um jogo da memória em que o objetivo é encontrar todos os pares de animais, procurando obter a melhor pontuação no menor tempo possível.
 
 ## Tema escolhido
 
@@ -11,69 +11,84 @@ Projeto académico do curso de Técnico de Desenvolvimento de Software.
 
 - HTML5: estrutura da página.
 - CSS3: apresentação, animações e adaptação ao tamanho do ecrã.
-- JavaScript puro: distribuição das cartas, jogadas e contadores.
-- ChatGPT (OpenAI): geração da primeira versão do código e apoio à documentação a partir dos requisitos definidos pela estudante.
+- JavaScript puro: distribuição das cartas, jogadas, contadores, cronómetro e recordes.
+- LocalStorage: armazenamento local dos melhores resultados por nível.
+- ChatGPT (OpenAI): assistente de programação utilizado na geração da versão inicial, na evolução funcional e no apoio à documentação, a partir dos requisitos definidos pela estudante.
 
 ## Instalação e execução
 
-Não é necessário instalar dependências, configurar um servidor ou ligar à Internet.
+Não é necessário instalar dependências, configurar um servidor ou ligar à Internet para executar os ficheiros locais.
 
-1. Descarrega o ZIP do projeto e extrai todos os ficheiros para uma pasta. Em alternativa, no futuro repositório GitHub, utiliza a opção Code > Download ZIP.
-2. Abre a pasta `memory-match` (ou a pasta extraída que contém `index.html`).
-3. Abre o ficheiro `index.html` com um navegador moderno, como Chrome, Edge ou Firefox.
-4. Clica numa carta e depois noutra para tentar encontrar um par.
-5. Usa o botão **Novo jogo** para reiniciar quando quiseres.
+1. Descarrega o ZIP do projeto e extrai todos os ficheiros para uma pasta. Em alternativa, no [repositório GitHub](https://github.com/MFCadavez/memory-match), utiliza Code > Download ZIP.
+2. Abre a pasta que contém `index.html`.
+3. Abre `index.html` com um navegador moderno, como Chrome, Edge ou Firefox.
+4. Seleciona o nível de dificuldade e vira duas cartas para tentar encontrar um par.
+5. Usa **Novo jogo** para reiniciar a partida no nível atual.
 
-Para editar o projeto, abre a pasta no Visual Studio Code. Guarda as alterações e atualiza a página no navegador.
+A versão publicada pode ser consultada em https://mfcadavez.github.io/memory-match/ (requer Internet para carregar a página). Para editar o projeto, abre a pasta no Visual Studio Code, guarda as alterações e atualiza a página no navegador.
 
 ## Funcionalidades implementadas
 
-- Tabuleiro com 16 cartas e oito pares de emojis de animais.
-- Distribuição aleatória a cada novo jogo, através do algoritmo Fisher-Yates.
-- Comparação de duas cartas e ocultação após um segundo quando são diferentes.
-- Destaque dos pares encontrados e bloqueio de cartas já reveladas.
-- Contadores de tentativas e de pares encontrados.
-- Mensagem de vitória e reinício a qualquer momento.
+- Três níveis: Fácil (8 cartas, 4 pares), Médio (16 cartas, 8 pares; selecionado por defeito) e Difícil (24 cartas, 12 pares).
+- Distribuição aleatória de cartas com emojis de animais através do algoritmo Fisher-Yates.
+- Comparação de duas cartas, destaque dos pares encontrados e ocultação dos pares incorretos após um segundo.
+- Contadores de tentativas, pares, tempo e pontuação.
+- Cronómetro iniciado na primeira carta, parado na vitória e reposto ao reiniciar ou mudar de nível.
+- Pontuação inicial de zero: +100 pontos por par, -20 por tentativa falhada, com mínimo de zero.
+- Recorde independente para cada nível, guardado no LocalStorage quando a partida termina. Em caso de empate na pontuação, vence o menor tempo e, depois, o menor número de tentativas. Um resultado exatamente igual não substitui o recorde.
+- Mensagem de vitória com nível, tempo, tentativas, pontuação e indicação de novo recorde.
+- Reinício a qualquer momento, proteção contra cliques inválidos e tratamento de armazenamento indisponível ou corrompido.
 - Interface responsiva, animação das cartas e suporte a navegação por teclado.
 
 ## Organização do código
 
 | Ficheiro | Responsabilidade |
 | --- | --- |
-| `index.html` | Estrutura da página |
-| `style.css` | Estilos e animações |
-| `script.js` | Lógica do jogo |
+| `index.html` | Estrutura da página, seletor de nível e indicadores |
+| `style.css` | Estilos, animações e adaptação do tabuleiro |
+| `script.js` | Lógica do jogo, tempo, pontuação e recordes |
 | `README.md` | Documentação |
 | `.gitignore` | Exclusões do controlo de versões |
 
-O array `animais` contém oito objetos, cada um com um símbolo e um nome. A função `iniciarJogo()` duplica esse array e chama `baralhar()`. O algoritmo Fisher-Yates percorre o array do fim para o início e troca cada posição com outra posição aleatória entre zero e o índice atual. Assim, os pares são preservados e as posições são aleatórias.
+O array `animais` contém doze objetos, cada um com um símbolo e um nome. O objeto `niveis` associa cada nível ao seu nome e número de pares. `iniciarJogo()` seleciona os animais necessários, duplica o array e chama `baralhar()`. Fisher-Yates percorre o array do fim para o início e troca cada posição com outra posição aleatória entre zero e o índice atual.
 
-`virarCarta()` valida a seleção e guarda a primeira ou a segunda carta. Uma tentativa é contabilizada quando a segunda carta é escolhida. `verificarPar()` compara os nomes dos animais, guardados nos atributos `data-animal`. Se forem diferentes, bloqueia o tabuleiro e agenda a ocultação com `setTimeout()`. `iniciarJogo()` cancela esse temporizador com `clearTimeout()` antes de criar um tabuleiro novo, evitando que uma espera antiga interfira numa nova partida.
+`virarCarta()` valida cada seleção e inicia o cronómetro na primeira jogada. Uma tentativa é contabilizada quando a segunda carta é escolhida. `verificarPar()` compara os nomes dos animais, guardados nos atributos `data-animal`, e atualiza a pontuação. Quando são diferentes, bloqueia o tabuleiro e agenda a ocultação com `setTimeout()`. `iniciarJogo()` cancela a espera anterior com `clearTimeout()` e repõe o cronómetro e os contadores.
+
+`iniciarCronometro()` usa `performance.now()` para registar o instante inicial e `setInterval()` para atualizar o tempo apresentado. `pararCronometro()` calcula o tempo final e cancela o intervalo, evitando temporizadores simultâneos. `formatarTempo()` converte segundos em minutos e segundos.
+
+`carregarRecordes()` lê o JSON guardado em `memory-match-recordes-v2` e valida os dados de cada nível. `melhorResultado()` compara pontuação, tempo e tentativas, por esta ordem. `terminarJogo()` para o cronómetro, compara o resultado e guarda um novo recorde quando aplicável. As operações de armazenamento estão protegidas por `try...catch` para que o jogo continue a funcionar se o navegador bloquear o LocalStorage.
 
 ## Testes funcionais sugeridos
 
 | Teste | Resultado esperado |
 | --- | --- |
-| Abrir o jogo | 16 cartas escondidas e contadores a zero |
+| Abrir o jogo | Médio selecionado; 16 cartas escondidas; indicadores a zero |
+| Selecionar cada nível | 8, 16 ou 24 cartas, com o número correto de pares |
+| Aguardar antes de jogar | Cronómetro permanece em 00:00 |
+| Virar a primeira carta | Cronómetro começa, sem contabilizar tentativa |
 | Clicar duas vezes na mesma carta | Não é contabilizada uma tentativa |
-| Virar duas cartas diferentes | Uma tentativa; as cartas escondem-se após um segundo |
+| Virar duas cartas diferentes com pontuação zero | Uma tentativa; pontuação zero; cartas escondidas após um segundo |
+| Encontrar um par | Mais 100 pontos; par fica visível |
+| Falhar depois de acertar | Menos 20 pontos, sem valores negativos |
 | Clicar numa terceira carta durante a espera | A terceira carta não é revelada |
-| Encontrar um par | O par fica visível e o contador de pares aumenta |
 | Clicar num par encontrado | O estado e os contadores não mudam |
-| Reiniciar durante a espera | Novo tabuleiro, contadores a zero, sem interferência da jogada anterior |
-| Encontrar os oito pares | Mensagem de vitória |
-| Reiniciar após ganhar | Novo jogo com todos os estados repostos |
-| Abrir offline e reduzir a janela | O jogo continua a funcionar e o tabuleiro adapta-se |
+| Reiniciar ou mudar de nível durante a espera | Novo tabuleiro, contadores a zero e sem interferência anterior |
+| Concluir uma partida | Cronómetro para; mensagem com nível, tempo, tentativas e pontos |
+| Obter um melhor resultado | Novo recorde para o nível correspondente |
+| Atualizar a página | Recordes mantidos, se o armazenamento estiver disponível |
+| Jogar um nível diferente | Os recordes dos outros níveis não são alterados |
+| Abrir offline e reduzir a janela | O jogo funciona e o tabuleiro adapta-se |
 
 Esta tabela descreve resultados esperados para validação, não resultados de testes realizados pela estudante.
 
-## Limitações conhecidas — versão 1
+## Limitações conhecidas — versão 2.0
 
-- Existe apenas um nível de dificuldade, com 16 cartas.
-- Não existe cronómetro, pontuação adicional nem registo de recordes.
-- O progresso não é guardado após fechar ou atualizar a página.
+- Os recordes são locais ao navegador, perfil e origem do site; não são sincronizados entre dispositivos nem entre a página local e o GitHub Pages.
+- O comportamento do LocalStorage em endereços `file://` depende do navegador. Se estiver indisponível, os recordes mantêm-se apenas durante a sessão da página.
+- O progresso de partidas incompletas não é guardado após atualizar ou fechar a página.
 - A aparência dos emojis depende das fontes instaladas no dispositivo.
-- Uma nova distribuição aleatória pode, por acaso, repetir uma disposição anterior.
+- Uma distribuição aleatória pode, por acaso, repetir uma disposição anterior.
+- A versão online precisa de Internet para carregar; a cópia local funciona offline.
 
 O projeto é autónomo e não utiliza bibliotecas, fontes remotas, imagens ou outros recursos externos.
 

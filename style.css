@@ -49,16 +49,29 @@ h1 { margin: 0; font-size: clamp(2rem, 6vw, 2.7rem); letter-spacing: -.06em; lin
 h1 span { color: var(--azul); }
 .subtitulo { margin: 10px 0 20px; color: var(--secundario); font-size: .9rem; line-height: 1.5; }
 
+/* Seletor de dificuldade: os botões mantêm a navegação por teclado. */
+.dificuldade { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.dificuldade legend { margin: 0 auto 8px; color: var(--secundario); font-size: .78rem; font-weight: 600; }
+.opcoes-nivel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; background: #edf1f7; border-radius: 12px; }
+.opcoes-nivel label { position: relative; cursor: pointer; }
+.opcoes-nivel input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opcoes-nivel label span { display: block; padding: 8px 4px; border-radius: 8px; font-size: .85rem; font-weight: 650; color: var(--secundario); }
+.opcoes-nivel input:checked + span { background: var(--azul-escuro); color: #fff; }
+.opcoes-nivel input:focus-visible + span { outline: 3px solid #a34a15; outline-offset: 2px; }
+
 /* Indicadores de progresso */
-.painel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.painel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
 .indicador { padding: 11px 6px; border: 1px solid #e3e8f0; border-radius: 14px; background: #f6f8fc; }
 .indicador > span { display: block; color: var(--secundario); font-size: .78rem; font-weight: 600; }
-.indicador strong { display: block; margin-top: 3px; font-size: 1.65rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.indicador strong { display: block; margin-top: 3px; font-size: 1.45rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .indicador small { font-size: .95rem; color: var(--secundario); font-weight: 500; }
 
-/* Tabuleiro de quatro colunas e cartas com duas faces */
+/* Tabuleiro de quatro ou seis colunas e cartas com duas faces */
 .area-tabuleiro { padding: 12px; border-radius: 18px; background: #edf1f7; }
 .tabuleiro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tabuleiro.dificil { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tabuleiro.dificil .face-revelada { font-size: clamp(1.2rem, 5vw, 2rem); }
+.tabuleiro.dificil .face-escondida { font-size: clamp(1.15rem, 4vw, 1.7rem); }
 .carta {
     position: relative;
     width: 100%;
@@ -112,7 +125,10 @@ h1 span { color: var(--azul); }
     .carta:not(:disabled):not(.virada):hover .face-escondida { background: #496aa0; }
 }
 
-/* Mensagens e botão de reinício */
+/* Recordes, mensagens e botão de reinício */
+.recorde { margin: 0 0 14px; padding: 10px 8px; border: 1px solid #e3e8f0; border-radius: 12px; background: #f6f8fc; }
+.recorde h2 { margin: 0 0 4px; color: var(--azul); font-size: .85rem; }
+.recorde p { margin: 0; color: var(--secundario); font-size: .78rem; line-height: 1.5; overflow-wrap: anywhere; }
 .mensagem { margin: 15px 0 12px; min-height: 2.7em; display: grid; place-items: center; color: var(--secundario); font-size: .88rem; line-height: 1.35; }
 .mensagem.vitoria { color: var(--verde); font-weight: 750; }
 .reiniciar { width: 100%; padding: 11px 15px; border: 0; border-radius: 11px; background: var(--azul-escuro); color: #fff; font-weight: 650; cursor: pointer; }
@@ -125,7 +141,10 @@ footer span { margin: 0 4px; }
 @media (max-width: 420px) {
     body { padding: 14px 10px; }
     .jogo { padding: 22px 14px 17px; border-radius: 19px; }
+    .painel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .indicador { padding: 8px 4px; }
     .area-tabuleiro { padding: 8px; }
+    .tabuleiro.dificil { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .tabuleiro { gap: 8px; }
     .face { border-radius: 9px; }
     .face-escondida::before { inset: 5px; border-radius: 6px; }

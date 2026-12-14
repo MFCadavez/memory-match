@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Jogo da memória: encontra os oito pares de animais.">
+    <meta name="description" content="Jogo da memória: encontra todos os pares de animais.">
     <title>Memory Match</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
@@ -13,8 +13,17 @@
         <header class="cabecalho">
             <p class="etiqueta">JOGO DA MEMÓRIA</p>
             <h1>Memory <span>Match</span></h1>
-            <p class="subtitulo">Vira duas cartas de cada vez e encontra os oito pares de animais.</p>
+            <p class="subtitulo">Vira duas cartas de cada vez e encontra todos os pares de animais.</p>
         </header>
+
+        <fieldset class="dificuldade">
+            <legend>Nível de dificuldade</legend>
+            <div class="opcoes-nivel">
+                <label><input type="radio" name="nivel" value="facil"><span>Fácil</span></label>
+                <label><input type="radio" name="nivel" value="medio" checked><span>Médio</span></label>
+                <label><input type="radio" name="nivel" value="dificil"><span>Difícil</span></label>
+            </div>
+        </fieldset>
 
         <section class="painel" aria-label="Progresso do jogo">
             <div class="indicador">
@@ -23,7 +32,15 @@
             </div>
             <div class="indicador">
                 <span>Pares encontrados</span>
-                <strong><span id="pares">0</span><small> / 8</small></strong>
+                <strong><span id="pares">0</span><small> / <span id="total-pares">8</span></small></strong>
+            </div>
+            <div class="indicador">
+                <span>Tempo</span>
+                <strong id="tempo">00:00</strong>
+            </div>
+            <div class="indicador">
+                <span>Pontuação</span>
+                <strong id="pontuacao">0</strong>
             </div>
         </section>
 
@@ -32,10 +49,14 @@
         </section>
 
         <p id="mensagem" class="mensagem" role="status" aria-live="polite">Escolhe a primeira carta.</p>
+        <section class="recorde" aria-label="Recorde pessoal">
+            <h2>🏆 Recorde pessoal — <span id="nivel-recorde">Médio</span></h2>
+            <p id="recorde">Ainda sem recorde neste nível.</p>
+        </section>
         <button id="reiniciar" class="reiniciar" type="button">
             <span aria-hidden="true">↻</span> Novo jogo
         </button>
-        <footer>16 cartas <span aria-hidden="true">·</span> 8 pares <span aria-hidden="true">·</span> Boa sorte!</footer>
+        <footer><span id="total-cartas">16</span> cartas <span aria-hidden="true">·</span> <span id="pares-rodape">8</span> pares <span aria-hidden="true">·</span> Boa sorte!</footer>
     </main>
 </body>
 </html>
