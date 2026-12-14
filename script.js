@@ -168,8 +168,20 @@ function melhorResultado(novo, anterior) {
     return novo.tentativas < anterior.tentativas;
 }
 
+// Concilia os recordes em memória com os mais recentes do armazenamento.
+// Outro separador pode ter terminado uma partida desde que este foi aberto.
+function sincronizarRecordes() {
+    const guardados = carregarRecordes();
+    for (const nivel of Object.keys(guardados)) {
+        if (melhorResultado(guardados[nivel], recordes[nivel])) {
+            recordes[nivel] = guardados[nivel];
+        }
+    }
+}
+
 function terminarJogo() {
     pararCronometro();
+    sincronizarRecordes();
     const resultado = { pontuacao, tempo: tempoDecorrido, tentativas };
     let aviso = "";
     if (melhorResultado(resultado, recordes[nivelAtual])) {
@@ -180,8 +192,8 @@ function terminarJogo() {
         } catch (erro) {
             aviso = " Novo recorde pessoal nesta sessão (não foi possível guardar).";
         }
-        mostrarRecorde();
     }
+    mostrarRecorde();
     mensagem.textContent = `Parabéns! Nível ${niveis[nivelAtual].nome} concluído em ${formatarTempo(tempoDecorrido)}, com ${tentativas} tentativas e ${pontuacao} pontos.${aviso}`;
     mensagem.classList.add("vitoria");
 }
@@ -211,6 +223,7 @@ function iniciarJogo() {
     totalCartas.textContent = cartas.length;
     paresRodape.textContent = quantidadePares;
     tabuleiro.classList.toggle("dificil", nivelAtual === "dificil");
+    sincronizarRecordes();
     mostrarRecorde();
     tabuleiro.replaceChildren();
     cartas.forEach((animal, indice) => {
